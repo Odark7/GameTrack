@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  --background: #09090c;
+  --foreground: #f2f2f3;
+  --surface: #111216;
+  --surface-hover: #17191f;
+  --surface-elevated: #16181d;
+  --border: #24262d;
+  --border-strong: #3a3d47;
+  --muted: #a1a1aa;
+  --muted-foreground: #71717a;
+  --primary: #b4ff39;
+  --primary-hover: #c6ff63;
+  --primary-soft: rgba(180, 255, 57, 0.12);
+  --accent: #b4ff39;
+  --danger: #ff5c6b;
+  --warning: #ffcc4d;
+  --success: #7dff8a;
+  --ring: #b4ff39;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-display);
+}
+
+* { border-color: var(--border); }
+html { color-scheme: dark; scroll-behavior: smooth; }
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  text-rendering: optimizeLegibility;
+  background-image:
+    radial-gradient(ellipse 55% 30% at 75% 0%, rgba(180,255,57,0.10), transparent 60%),
+    radial-gradient(ellipse 35% 25% at 10% 20%, rgba(180,255,57,0.04), transparent 60%),
+    linear-gradient(180deg, #0a0a0d 0%, #09090c 100%);
+}
+
+::selection { background: rgba(180,255,57,0.28); color: #0a0a0a; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2d35; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #3f434d; border: 2px solid transparent; background-clip: padding-box; }
+
+@layer utilities {
+  .container-app {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 1400px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(180,255,57,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(180,255,57,0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .cut {
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  }
+  @media (min-width: 640px) { .container-app { padding-left: 1.5rem; padding-right: 1.5rem; } }
+  @media (min-width: 1024px) { .container-app { padding-left: 2rem; padding-right: 2rem; } }
+  .card {
+    background: linear-gradient(180deg, rgba(26,28,34,0.98), rgba(16,17,21,0.98));
+    border: 1px solid #2a2d35;
+    border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 18px 40px rgba(0,0,0,0.22);
+  }
+  .card-glow {
+    background: linear-gradient(180deg, rgba(24,26,31,0.96), rgba(16,17,21,0.96));
+    border: 1px solid rgba(180,255,57,0.16);
+    box-shadow: 0 0 0 1px rgba(180,255,57,0.04), 0 18px 50px rgba(0,0,0,0.35);
+    border-radius: 0.9rem;
+  }
+  .display-title {
+    font-family: var(--font-display), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .text-balance { text-wrap: balance; }
+  .neon-text { color: var(--primary); text-shadow: 0 0 24px rgba(180,255,57,0.18); }
+}
