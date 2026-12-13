@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PROTECTED_PREFIXES = [
-  "/home", "/explorar", "/jogos", "/biblioteca", "/perfil/editar",
+  "/home", "/explorar", "/jogos", "/biblioteca", "/atividades", "/perfil/editar",
   "/onboarding", "/amigos", "/mensagens", "/chat", "/comunidade",
   "/estatisticas", "/conquistas", "/configuracoes", "/listas", "/ranking", "/diario"
 ];

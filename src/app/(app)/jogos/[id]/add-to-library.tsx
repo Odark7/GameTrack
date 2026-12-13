@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -45,80 +45,112 @@ export function AddToLibrary({ game, initial }: { game: GamePayload; initial: Us
   const [review, setReview] = useState(initial?.review ?? "");
   const [startedAt, setStartedAt] = useState(initial?.started_at ?? "");
   const [finishedAt, setFinishedAt] = useState(initial?.finished_at ?? "");
-  const [saving, startSaving] = useTransition();
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function numOrNull(value: string, max?: number) {
+    if (value.trim() === "") return null;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return null;
+    const clamped = max == null ? n : Math.min(max, n);
+    return Math.max(0, clamped);
+  }
 
   async function save(nextStatus: GameStatus = status) {
     setError(null);
-    startSaving(async () => {
-      try {
-        const finalFinishedAt =
-          finishedAt || (nextStatus === "completed" && !row?.finished_at ? new Date().toISOString().slice(0, 10) : null);
-        const payload = {
-          game,
-          entry: {
-            status: nextStatus,
-            rating: rating === "" ? null : Math.min(10, Math.max(0, Number(rating))),
-            hours_played: hours === "" ? null : Math.max(0, Number(hours)),
-            platform: platform || null,
-            review: review.trim() || null,
-            started_at: startedAt || null,
-            finished_at: nextStatus === "completed" ? (finishedAt || finalFinishedAt) : (finishedAt || null),
-          },
-        };
-        const res = await fetch("/api/library/save", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "Erro ao salvar.");
-        setRow(json.data as UserGameRow);
-        setStatus(nextStatus);
-        if (json.data?.finished_at) setFinishedAt(json.data.finished_at);
-        setOpen(false);
-        router.refresh();
-      } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : "Erro ao salvar.");
+    setSaving(true);
+    try {
+      const finalFinishedAt =
+        finishedAt || (nextStatus === "completed" && !row?.finished_at ? new Date().toISOString().slice(0, 10) : null);
+      const payload = {
+        game: {
+          id: game.id,
+          slug: game.slug ?? null,
+          name: game.name,
+          summary: game.summary ?? null,
+          cover_url: game.cover_url ?? null,
+          cover_thumb_url: game.cover_thumb_url ?? null,
+          first_release_date: game.first_release_date ?? null,
+          genres: game.genres ?? [],
+          platforms: game.platforms ?? [],
+          developer: game.developer ?? null,
+          publisher: game.publisher ?? null,
+          rating: game.rating ?? null,
+          rating_count: game.rating_count ?? null,
+          igdb_url: game.igdb_url ?? null,
+          website_url: game.website_url ?? null,
+        },
+        entry: {
+          status: nextStatus,
+          rating: numOrNull(rating, 10),
+          hours_played: numOrNull(hours),
+          platform: platform || null,
+          review: review.trim() || null,
+          started_at: startedAt || null,
+          finished_at: nextStatus === "completed" ? (finishedAt || finalFinishedAt) : (finishedAt || null),
+        },
+      };
+      const res = await fetch("/api/library/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) {
+        setError("Sua sessão expirou. Redirecionando para o login...");
+        window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+        return;
       }
-    });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof json.error === "string" ? json.error : "Erro ao salvar.");
+      setRow(json.data as UserGameRow);
+      setStatus(nextStatus);
+      if (json.data?.finished_at) setFinishedAt(json.data.finished_at);
+      setOpen(false);
+      router.refresh();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Erro ao salvar.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function remove() {
-    if (!row) return;
+    if (!row || saving) return;
     if (!confirm("Remover este jogo da sua biblioteca?")) return;
     setError(null);
-    startSaving(async () => {
-      try {
-        const supabase = createClient();
-        const { error } = await supabase.from("user_games").delete().eq("id", row.id);
-        if (error) throw error;
-        setRow(null);
-        setOpen(false);
-        router.refresh();
-      } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : "Erro ao remover.");
-      }
-    });
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from("user_games").delete().eq("id", row.id);
+      if (error) throw error;
+      setRow(null);
+      setOpen(false);
+      router.refresh();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Erro ao remover.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
-    <div className="relative">
+    <div className="w-full max-w-md">
       <div className="flex items-center gap-2">
-        <Button onClick={() => setOpen((v) => !v)} variant={row ? "secondary" : "primary"}>
+        <Button type="button" onClick={() => setOpen((v) => !v)} variant={row ? "secondary" : "primary"}>
           {row ? <Check size={16} /> : <Plus size={16} />}
           {row ? GAME_STATUS[row.status].label : "Adicionar à biblioteca"}
           <ChevronDown size={14} className="opacity-70" />
         </Button>
         {row && (
-          <button onClick={remove} disabled={saving} className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted hover:text-[#ff8a93] hover:border-danger/40 hover:bg-danger/10 transition-colors" aria-label="Remover da biblioteca">
+          <button type="button" onClick={remove} disabled={saving} className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted hover:text-[#ff8a93] hover:border-danger/40 hover:bg-danger/10 transition-colors" aria-label="Remover da biblioteca">
             <Trash2 size={16} />
           </button>
         )}
       </div>
+      {error && !open && <p className="mt-2 text-sm text-[#ff8a93]">{error}</p>}
 
       {open && (
-        <div className="absolute z-20 mt-2 w-[min(92vw,420px)] rounded-xl border border-border bg-[#14181e] p-4 shadow-2xl">
+        <div className="relative z-20 mt-3 w-full rounded-xl border border-border bg-[#14181e] p-4 shadow-2xl">
           <h3 className="font-semibold mb-3">{row ? "Editar na biblioteca" : "Adicionar à biblioteca"}</h3>
           <div className="space-y-3">
             <label className="block space-y-1.5">
@@ -160,8 +192,8 @@ export function AddToLibrary({ game, initial }: { game: GamePayload; initial: Us
             </label>
             {error && <p className="text-sm text-[#ff8a93]">{error}</p>}
             <div className="flex items-center gap-2 pt-1">
-              <Button onClick={() => save()} loading={saving} className="flex-1">Salvar</Button>
-              <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button type="button" onClick={() => save()} loading={saving} className="flex-1">Salvar</Button>
+              <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
             </div>
           </div>
         </div>

@@ -20,7 +20,22 @@ export function LoginForm({ next }: { next?: string }) {
     setError(null);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      let { error } = await supabase.auth.signInWithPassword({ email, password });
+      const notConfirmed = error?.code === "email_not_confirmed" || /not confirmed/i.test(error?.message ?? "");
+      if (notConfirmed) {
+        const res = await fetch("/api/auth/confirm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setError(typeof json.error === "string" ? json.error : "Não foi possível ativar a conta.");
+          return;
+        }
+        const retry = await supabase.auth.signInWithPassword({ email, password });
+        error = retry.error;
+      }
       if (error) {
         setError(error.message === "Invalid login credentials" ? "Email ou senha incorretos." : error.message);
         return;

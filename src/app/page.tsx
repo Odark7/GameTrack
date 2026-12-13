@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Gamepad2, Library, Users, BarChart3, MessageSquare, Trophy, ArrowRight, Star } from "lucide-react";
+import { LogoMark } from "@/components/brand/logo-mark";
 
 export default function LandingPage() {
   return (
@@ -7,9 +8,7 @@ export default function LandingPage() {
       <header className="border-b border-border bg-[#09090c]/90 backdrop-blur-md sticky top-0 z-20">
         <div className="container-app flex h-18 items-center justify-between py-3">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center bg-primary text-[#111] [clip-path:polygon(8px_0,100%_0,100%_calc(100%-8px),calc(100%-8px)_100%,0_100%,0_8px)] shadow-[0_0_20px_rgba(180,255,57,0.2)]">
-              <Gamepad2 size={20} />
-            </div>
+            <LogoMark size={44} className="drop-shadow-[0_0_18px_rgba(180,255,57,0.24)]" />
             <div>
               <span className="block text-xl font-bold tracking-tight display-title leading-none">Game<span className="text-primary">Track</span></span>
               <span className="block text-[10px] tracking-[0.22em] text-muted-foreground uppercase mt-1">Rede social gamer</span>

@@ -4,21 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Home, Compass, Library, Users, MessageCircle, MessagesSquare,
-  Newspaper, BarChart3, Trophy, Settings, Gamepad2, ListChecks, Crown, BookOpen, LogOut
+  Newspaper, BarChart3, Trophy, Settings, ListChecks, Crown, BookOpen, LogOut, Activity
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { LogoMark } from "@/components/brand/logo-mark";
 
 const iconMap = {
   Home, Compass, Library, Users, MessageCircle, MessagesSquare,
-  Newspaper, BarChart3, Trophy, Settings, ListChecks, Crown, BookOpen,
+  Newspaper, BarChart3, Trophy, Settings, ListChecks, Crown, BookOpen, Activity,
 } as const;
 
 const navItems = [
   { label: "Início", href: "/home", icon: "Home" },
   { label: "Explorar jogos", href: "/explorar", icon: "Compass" },
   { label: "Minha biblioteca", href: "/biblioteca", icon: "Library" },
+  { label: "Atividades", href: "/atividades", icon: "Activity" },
   { label: "Amigos", href: "/amigos", icon: "Users" },
   { label: "Mensagens", href: "/mensagens", icon: "MessageCircle" },
   { label: "Chat global", href: "/chat", icon: "MessagesSquare" },
@@ -47,9 +49,7 @@ export function Sidebar({ className }: { className?: string }) {
       <div className="px-5 py-6 border-b border-border relative">
         <div className="absolute top-0 left-0 h-[2px] w-full bg-[linear-gradient(90deg,#b4ff39,rgba(180,255,57,0.1),transparent)]" />
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center bg-primary text-[#111] shadow-[0_0_24px_rgba(180,255,57,0.22)]">
-            <Gamepad2 size={20} />
-          </div>
+          <LogoMark size={44} className="drop-shadow-[0_0_18px_rgba(180,255,57,0.28)]" />
           <div>
             <span className="block text-2xl font-bold tracking-tight text-foreground display-title leading-none">GAME<span className="text-primary">TRACK</span></span>
             <span className="block text-[10px] tracking-[0.28em] text-muted-foreground uppercase mt-1">Social para jogadores</span>

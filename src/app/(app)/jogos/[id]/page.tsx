@@ -68,9 +68,11 @@ export default async function GamePage({ params }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-surface">
+      <div className="relative rounded-2xl border border-border bg-surface">
         {game.cover_url && (
-          <div className="absolute inset-0 opacity-20 blur-2xl scale-110" style={{ backgroundImage: `url(${game.cover_url})`, backgroundSize: "cover", backgroundPosition: "center" }} />
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+            <div className="absolute inset-0 opacity-20 blur-2xl scale-110" style={{ backgroundImage: `url(${game.cover_url})`, backgroundSize: "cover", backgroundPosition: "center" }} />
+          </div>
         )}
         <div className="relative p-5 sm:p-8 flex flex-col sm:flex-row gap-6">
           <div className="w-40 sm:w-52 shrink-0 mx-auto sm:mx-0">

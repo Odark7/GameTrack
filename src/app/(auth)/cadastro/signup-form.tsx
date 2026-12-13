@@ -2,57 +2,53 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function SignupForm() {
+  const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const origin = window.location.origin;
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
-          data: { display_name: displayName },
-        },
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, displayName }),
       });
-      if (error) {
-        setError(error.message);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(typeof json.error === "string" ? json.error : "Erro ao criar conta.");
         return;
       }
-      setDone(true);
+
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+      if (signInError) {
+        const message = /not confirmed/i.test(signInError.message)
+          ? "Conta criada, mas o email ainda não foi confirmado. Verifique sua caixa de entrada."
+          : signInError.message === "Invalid login credentials"
+            ? "Conta criada, mas não foi possível entrar. Tente o login."
+            : signInError.message;
+        setError(message);
+        return;
+      }
+      router.push("/onboarding");
+      router.refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Erro ao criar conta.");
     } finally {
       setLoading(false);
     }
-  }
-
-  if (done) {
-    return (
-      <div className="card p-6 space-y-3">
-        <h2 className="font-semibold text-foreground">Confirme seu email</h2>
-        <p className="text-sm text-muted leading-relaxed">
-          Enviamos um link de confirmação para <span className="text-foreground font-medium">{email}</span>.
-          Abra o email para ativar sua conta e concluir seu perfil.
-        </p>
-        <p className="text-xs text-muted-foreground">Não recebeu? Verifique a caixa de spam ou tente novamente em alguns minutos.</p>
-        <Link href="/login" className="inline-block text-sm text-primary hover:text-primary-hover font-medium">Voltar para o login</Link>
-      </div>
-    );
   }
 
   return (

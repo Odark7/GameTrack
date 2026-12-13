@@ -26,6 +26,7 @@ export const NAV_ITEMS = [
   { label: "Início", href: "/home", icon: "Home" },
   { label: "Explorar jogos", href: "/explorar", icon: "Compass" },
   { label: "Minha biblioteca", href: "/biblioteca", icon: "Library" },
+  { label: "Atividades", href: "/atividades", icon: "Activity" },
   { label: "Amigos", href: "/amigos", icon: "Users" },
   { label: "Mensagens", href: "/mensagens", icon: "MessageCircle" },
   { label: "Chat global", href: "/chat", icon: "MessagesSquare" },

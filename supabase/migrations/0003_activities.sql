@@ -114,3 +114,6 @@ drop policy if exists "activity_sync_logs select" on public.activity_sync_logs;
 create policy "activity_sync_logs select" on public.activity_sync_logs for select using (user_id = auth.uid());
 drop policy if exists "activity_sync_logs insert" on public.activity_sync_logs;
 create policy "activity_sync_logs insert" on public.activity_sync_logs for insert with check (user_id = auth.uid());
+
+grant all privileges on all tables in schema public to anon, authenticated, service_role;
+notify pgrst, 'reload schema';

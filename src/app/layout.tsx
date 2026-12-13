@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Chakra_Petch } from "next/font/google";
 import "./globals.css";
 
@@ -15,14 +15,35 @@ const chakra = Chakra_Petch({
   display: "swap",
 });
 
+const description =
+  "Acompanhe sua biblioteca de jogos, avalie, conecte-se com amigos e descubra novos jogos. A rede social feita para jogadores.";
+
 export const metadata: Metadata = {
   title: {
     default: "GameTrack — Sua rede social gamer",
     template: "%s | GameTrack",
   },
-  description:
-    "Acompanhe sua biblioteca de jogos, avalie, conecte-se com amigos e descubra novos jogos. A rede social feita para jogadores.",
+  description,
   applicationName: "GameTrack",
+  keywords: ["jogos", "rede social gamer", "biblioteca de jogos", "steam", "atividades", "gametrack"],
+  category: "gaming",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "GameTrack",
+    title: "GameTrack — Sua rede social gamer",
+    description,
+  },
+  twitter: {
+    card: "summary",
+    title: "GameTrack — Sua rede social gamer",
+    description,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0c0f",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
